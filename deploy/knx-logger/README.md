@@ -51,6 +51,9 @@ stack and the Arcane project at the same time (same container name, same tunnel)
 After a change in the repository: sync the project in Arcane (rebuilds the image; the log
 files stay in the volume).
 
+Keep the Arcane webhook URL for this project in `local/deploy.env` at the repository root;
+`local/` is in `.gitignore`, so it is never committed (the URL is a secret).
+
 ## Setup with Portainer (until the move to Arcane)
 
 This setup and `deploy/knx-logger/compose.yaml` will be removed after the move to Arcane.
