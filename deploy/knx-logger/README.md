@@ -24,13 +24,21 @@ Git sync of the public repository; the compose file is `deploy/compose.knx-logge
 It sits in `deploy/` because Arcane's "Sync Files" only copies the compose file's folder,
 and the image needs `knx-logger/` and `ts-router/` from there.
 
+**1. Add the Git repository** (once):
+
+| Field | Value |
+|---|---|
+| Repository URL | `https://github.com/MultivitaminJuice/knxlens` |
+| Authentication | none (public repository, no token) |
+
+**2. Create the Git sync** for this repository:
+
 | Field | Value |
 |---|---|
 | Name | `knxlog` (becomes the project name) |
-| Repository URL | `https://github.com/MultivitaminJuice/knxlens` |
+| Repository | the repository from step 1 |
 | Branch | `main` |
 | Compose path | `deploy/compose.knx-logger.yaml` |
-| Authentication | none (public repository, no token) |
 | Dateien synchronisieren (Sync Files) | on |
 | Nach der Synchronisierung neu bereitstellen (redeploy after sync) | on |
 | Auto-Sync | off |
