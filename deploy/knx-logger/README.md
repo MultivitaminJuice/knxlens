@@ -18,7 +18,34 @@ KNX interface (e.g. Gira X1) ──tunnel──► knx-logger container (host ne
   used by Home Assistant. Leave at least one free for ETS or other tools.
 - The host clock must be correct (NTP). The container trusts it (`KNX_REQUIRE_TIME_SYNC=no`).
 
-## Setup with Portainer
+## Setup with Arcane
+
+Git sync of the public repository; the compose file is `deploy/compose.knx-logger.yaml`.
+It sits in `deploy/` because Arcane's "Sync Files" only copies the compose file's folder,
+and the image needs `knx-logger/` and `ts-router/` from there.
+
+| Field | Value |
+|---|---|
+| Name | `knxlog` (becomes the project name) |
+| Repository URL | `https://github.com/MultivitaminJuice/knxlens` |
+| Branch | `main` |
+| Compose path | `deploy/compose.knx-logger.yaml` |
+| Authentication | none (public repository, no token) |
+| Dateien synchronisieren (Sync Files) | on |
+| Nach der Synchronisierung neu bereitstellen (redeploy after sync) | on |
+| Auto-Sync | off |
+| Environment variables | `KNX_TARGET=<ip of the interface>`, optional the settings below |
+
+The project name `knxlog` makes the volume `knxlog_knx-logger-data`, the same volume the
+Portainer stack `knxlog` used, so the existing log files are kept. Do not run the Portainer
+stack and the Arcane project at the same time (same container name, same tunnel).
+
+After a change in the repository: sync the project in Arcane (rebuilds the image; the log
+files stay in the volume).
+
+## Setup with Portainer (until the move to Arcane)
+
+This setup and `deploy/knx-logger/compose.yaml` will be removed after the move to Arcane.
 
 Stacks → Add stack → **Repository**:
 
@@ -66,7 +93,7 @@ docker cp knx-logger:/data ./knx-log
 ```
 
 Or read them on the host under `docker volume inspect <stack>_knx-logger-data` → `Mountpoint`
-(Portainer prefixes the volume name with the stack name).
+(Arcane and Portainer prefix the volume name with the project or stack name).
 
 - `telegrams-YYYY-MM-DD.jsonl`: today (UTC), written every 5 s.
 - Older days are compressed to `.jsonl.gz`.
@@ -78,7 +105,9 @@ complete bus traffic (for example no programming between other devices).
 
 ## Operation
 
-- Update after a change of `ts-knx-relay`: Portainer "Pull and redeploy", or `docker compose up -d --build`.
-- Stop: stop the container in Portainer, or `docker compose down` (the tunnel is closed cleanly).
+- Update after a change of `ts-knx-relay`: sync the project in Arcane, Portainer "Pull and
+  redeploy", or `docker compose up -d --build`.
+- Stop: stop the project in Arcane or the container in Portainer, or `docker compose down`
+  (the tunnel is closed cleanly).
   Do this when another tool needs the interface's last free tunnel; the gap is marked in the log.
 - If the interface has no free tunnel, the logger retries every minute (`recorder_busy`).

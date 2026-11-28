@@ -1,0 +1,30 @@
+# knx-logger for Arcane Git sync (project name "knxlog").
+# This file sits in deploy/ so the build context (.) contains both knx-logger/ and
+# ts-router/: Arcane's "Sync Files" only copies the compose file's folder.
+# knx-logger/compose.yaml is the same stack for Portainer; it will be removed after
+# the move to Arcane. Setup: knx-logger/README.md.
+services:
+  knx-logger:
+    build:
+      context: .
+      dockerfile: knx-logger/Dockerfile
+    container_name: knx-logger
+    restart: unless-stopped
+    # Host network: the tunnel tells the interface the host's LAN address (HPAI),
+    # and "auto" finds the interface by multicast search.
+    network_mode: host
+    environment:
+      KNX_RELAY_TARGET: ${KNX_TARGET:-auto}
+      KNX_LOG_KEEP_DAYS: ${KNX_LOG_KEEP_DAYS:-730}
+      KNX_LOG_MAX_MB: ${KNX_LOG_MAX_MB:-5000}
+      KNX_LOG_MIN_FREE_MB: ${KNX_LOG_MIN_FREE_MB:-2000}
+    volumes:
+      # Named volume by default (survives redeploys); the project name is the prefix,
+      # so with project "knxlog" this is the existing volume knxlog_knx-logger-data.
+      # Set KNX_DATA to a host path for a bind mount instead (owner uid 10001).
+      - ${KNX_DATA:-knx-logger-data}:/data
+    # On stop the logger closes its tunnel cleanly; give it a few seconds.
+    stop_grace_period: 15s
+
+volumes:
+  knx-logger-data:
