@@ -1,8 +1,7 @@
 # knx-logger for Arcane Git sync (project name "knxlog").
 # This file sits in deploy/ so the build context (.) contains both knx-logger/ and
 # ts-router/: Arcane's "Sync Files" only copies the compose file's folder.
-# knx-logger/compose.yaml is the same stack for Portainer; it will be removed after
-# the move to Arcane. Setup: knx-logger/README.md.
+# Setup: knx-logger/README.md.
 services:
   knx-logger:
     build:

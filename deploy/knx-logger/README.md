@@ -44,9 +44,8 @@ and the image needs `knx-logger/` and `ts-router/` from there.
 | Auto-Sync | off |
 | Environment variables | `KNX_TARGET=<ip of the interface>`, optional the settings below |
 
-The project name `knxlog` makes the volume `knxlog_knx-logger-data`, the same volume the
-Portainer stack `knxlog` used, so the existing log files are kept. Do not run the Portainer
-stack and the Arcane project at the same time (same container name, same tunnel).
+The project name `knxlog` makes the volume `knxlog_knx-logger-data`, the volume that
+already holds the log files from before the move to Arcane, so they are kept.
 
 After a change in the repository: sync the project in Arcane (rebuilds the image; the log
 files stay in the volume).
@@ -54,33 +53,18 @@ files stay in the volume).
 Keep the Arcane webhook URL for this project in `local/deploy.env` at the repository root;
 `local/` is in `.gitignore`, so it is never committed (the URL is a secret).
 
-## Setup with Portainer (until the move to Arcane)
-
-This setup and `deploy/knx-logger/compose.yaml` will be removed after the move to Arcane.
-
-Stacks → Add stack → **Repository**:
-
-| Field | Value |
-|---|---|
-| Repository URL | `https://github.com/MultivitaminJuice/knxlens` |
-| Repository reference | `refs/heads/main` |
-| Compose path | `deploy/knx-logger/compose.yaml` |
-| Environment variables | `KNX_TARGET=<ip of the interface>`, optional the settings below |
-
-Deploy the stack. The container log shows `recorder: recording` once the tunnel is open.
-After a change in the repository: stack → **Pull and redeploy** (rebuilds the image; the
-log files stay in the volume).
-
 ## Setup with docker compose
 
 Copy the `deploy/` directory (or clone the repository) to the Docker host, then:
 
 ```bash
-cd deploy/knx-logger
-echo "KNX_TARGET=192.168.158.20" > .env
-docker compose up -d --build
-docker compose logs -f
+cd deploy
+echo "KNX_TARGET=192.168.158.20" > knx-logger/.env
+docker compose -f compose.knx-logger.yaml --env-file knx-logger/.env up -d --build
+docker compose -f compose.knx-logger.yaml logs -f
 ```
+
+`knx-logger/.env` is ignored by Git.
 
 ## Settings (environment)
 
@@ -103,8 +87,8 @@ them out, for example:
 docker cp knx-logger:/data ./knx-log
 ```
 
-Or read them on the host under `docker volume inspect <stack>_knx-logger-data` → `Mountpoint`
-(Arcane and Portainer prefix the volume name with the project or stack name).
+Or read them on the host under `docker volume inspect <project>_knx-logger-data` → `Mountpoint`
+(Arcane prefixes the volume name with the project name).
 
 - `telegrams-YYYY-MM-DD.jsonl`: today (UTC), written every 5 s.
 - Older days are compressed to `.jsonl.gz`.
@@ -116,9 +100,9 @@ complete bus traffic (for example no programming between other devices).
 
 ## Operation
 
-- Update after a change of `ts-knx-relay`: sync the project in Arcane, Portainer "Pull and
-  redeploy", or `docker compose up -d --build`.
-- Stop: stop the project in Arcane or the container in Portainer, or `docker compose down`
+- Update after a change of `ts-knx-relay`: sync the project in Arcane, or
+  `docker compose ... up -d --build` as above.
+- Stop: stop the project in Arcane, or `docker compose -f compose.knx-logger.yaml down`
   (the tunnel is closed cleanly).
   Do this when another tool needs the interface's last free tunnel; the gap is marked in the log.
 - If the interface has no free tunnel, the logger retries every minute (`recorder_busy`).
